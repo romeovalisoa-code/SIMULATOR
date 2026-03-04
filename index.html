@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur de crédit Paositra Finances</title>
+  <!-- Balises pour PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="SimuCredit">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#3498db">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-image: url('background.png');
+      background-attachment: fixed;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      font-size: 14px;
+      color: #333;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .logo {
+      height: 60px;
+      max-width: 50%;
+    }
+
+    .title {
+      font-size: 1.8rem;
+      color: #fff;
+      margin: 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 600px) {
+      .title {
+        font-size: 1.4rem;
+      }
+
+      .logo {
+        height: 50px;
+      }
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 8px;
+      display: block;
+    }
+
+    select,
+    input,
+    button {
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 100%;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .mode-toggle {
+      background: #e8f4f8;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: normal;
+    }
+
+    .radio-group input[type="radio"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .custom-payments-section {
+      background: #fff3cd;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      display: none;
+    }
+
+    .payment-period {
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+    }
+
+    .payment-period-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .payment-period input {
+      width: calc(50% - 5px);
+      display: inline-block;
+    }
+
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 12px;
+      width: auto;
+      margin: 0;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+    }
+
+    .btn-danger:hover {
+      background: #c82333;
+    }
+
+    .btn-success {
+      background: #28a745;
+    }
+
+    .btn-success:hover {
+      background: #218838;
+    }
+
+    button {
+      background: #3498db;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 15px;
+      border: none;
+    }
+
+    button:hover {
+      background: #2980b9;
+    }
+
+    .result-box {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: none;
+    }
+
+    #tableauAmortissement {
+      display: none;
+    }
+
+    .warning-box {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      color: #856404;
+      font-size: 13px;
+    }
+
+    .info-box {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      color: #0c5460;
+      font-size: 13px;
+    }
+
+    .success-box {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      color: #155724;
+      font-size: 13px;
+    }
+
+    .btn-print {
+      background: #6c757d;
+    }
+
+    .btn-print:hover {
+      background: #5a6268;
+    }
+
+    .actions-bar {
+      display: none;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .actions-bar.show {
+      display: flex !important;
+    }
+
+    .actions-bar button {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    @media print {
+      body::before {
+        display: none !important;
+      }
+
+      body {
+        background: white !important;
+        padding: 0;
+        margin: 0 !important;
+      }
+
+      .form-container,
+      .actions-bar,
+      button:not(.btn-print):not(.btn-pdf) {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 277mm !important;
+        margin: 5mm auto !important;
+        padding: 5mm !important;
+        background: white !important;
+        box-sizing: border-box !important;
+      }
+
+      .result-box {
+        background: white !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        border: 1px solid #ddd;
+        padding: 8px !important;
+        margin: 0 0 5mm 0 !important;
+        page-break-inside: avoid;
+      }
+
+      table {
+        background: white !important;
+        box-shadow: none !important;
+        border: 1px solid #ddd;
+        page-break-inside: auto;
+        font-size: 8px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border-collapse: collapse;
+        table-layout: fixed !important;
+      }
+
+      th {
+        background: #2c3e50 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        font-size: 8px !important;
+        padding: 3px 2px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      th, td {
+        padding: 3px 2px !important;
+        font-size: 7.5px !important;
+        text-align: right;
+        word-wrap: break-word;
+        overflow: hidden;
+      }
+
+      td:first-child, th:first-child {
+        width: 8% !important;
+        text-align: center;
+        padding-left: 2px !important;
+      }
+      
+      td:nth-child(2), th:nth-child(2) {
+        width: 22% !important;
+      }
+      
+      td:nth-child(3), th:nth-child(3) {
+        width: 20% !important;
+      }
+      
+      td:nth-child(4), th:nth-child(4) {
+        width: 20% !important;
+      }
+      
+      td:nth-child(5), th:nth-child(5) {
+        width: 30% !important;
+      }
+      
+      td:last-child, th:last-child {
+        padding-right: 2px !important;
+      }
+
+      .title {
+        color: #000;
+        text-shadow: none;
+        padding-left: 2mm;
+        font-size: 14px !important;
+      }
+      
+      .grace,
+      .custom-period,
+      .total-row {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      
+      thead {
+        display: table-header-group;
+      }
+      
+      h1, h2, h3, h4, 
+      .summary, 
+      .no-break {
+        page-break-inside: avoid;
+      }
+      
+      p, .summary {
+        orphans: 3;
+        widows: 3;
+        padding-left: 2mm;
+        padding-right: 2mm;
+        font-size: 10px !important;
+      }
+      
+      .summary {
+        padding: 5px !important;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      table-layout: fixed;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    th,
+    td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      text-align: right;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    td:first-child,
+    th:first-child {
+      width: 8%;
+      text-align: center;
+    }
+
+    td:nth-child(2),
+    th:nth-child(2) {
+      width: 22%;
+    }
+
+    td:nth-child(3),
+    th:nth-child(3) {
+      width: 20%;
+    }
+
+    td:nth-child(4),
+    th:nth-child(4) {
+      width: 20%;
+    }
+
+    td:nth-child(5),
+    th:nth-child(5) {
+      width: 30%;
+    }
+
+    tr:nth-child(even) {
+      background: #f2f2f2;
+    }
+
+    tr:hover {
+      background: #eaf2f8;
+    }
+
+    .grace {
+      background: #ffeeba !important;
+    }
+
+    .custom-period {
+      background: #d4edda !important;
+    }
+
+    .custom-period.grace {
+      background: #fff3cd !important;
+      border-left: 4px solid #ff9800;
+    }
+
+    .total-row {
+      font-weight: bold;
+      background: #dff0d8;
+    }
+
+    .summary {
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .export-container {
+      display: none;
+    }
+
+    .export-container.show {
+      display: block;
+    }
+    
+    /* Styles pour l'export PDF en paysage - OPTIMISÉS */
+    .pdf-export {
+      width: 277mm !important;
+      max-width: 277mm !important;
+      margin: 5mm auto !important;
+      background: white;
+      padding: 5mm !important;
+      box-sizing: border-box !important;
+    }
+    
+    .pdf-export .form-container,
+    .pdf-export .actions-bar {
+      display: none !important;
+    }
+    
+    .pdf-export .result-box,
+    .pdf-export #tableauAmortissement {
+      background: white;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      margin: 0 0 5mm 0 !important;
+      padding: 5px !important;
+    }
+    
+    .pdf-export table {
+      width: 100% !important;
+      font-size: 7px !important;
+      border-collapse: collapse;
+      table-layout: fixed !important;
+    }
+    
+    .pdf-export th,
+    .pdf-export td {
+      padding: 3px 2px !important;
+      font-size: 7px !important;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .pdf-export th {
+      font-size: 7.5px !important;
+      padding: 3px 2px !important;
+    }
+    
+    .pdf-export td:first-child,
+    .pdf-export th:first-child {
+      width: 8% !important;
+      padding-left: 2px !important;
+    }
+    
+    .pdf-export td:nth-child(2),
+    .pdf-export th:nth-child(2) {
+      width: 22% !important;
+    }
+    
+    .pdf-export td:nth-child(3),
+    .pdf-export th:nth-child(3) {
+      width: 20% !important;
+    }
+    
+    .pdf-export td:nth-child(4),
+    .pdf-export th:nth-child(4) {
+      width: 20% !important;
+    }
+    
+    .pdf-export td:nth-child(5),
+    .pdf-export th:nth-child(5) {
+      width: 30% !important;
+    }
+    
+    .pdf-export td:last-child,
+    .pdf-export th:last-child {
+      padding-right: 2px !important;
+    }
+    
+    .pdf-export .summary {
+      padding: 5px !important;
+      font-size: 9px !important;
+    }
+    
+    .pdf-export .summary b {
+      font-size: 9px !important;
+    }
+    
+    .pdf-export .warning-box,
+    .pdf-export .info-box,
+    .pdf-export .success-box {
+      font-size: 8px !important;
+      padding: 5px !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">Simulateur de crédit Paositra Finances</h1>
+    </header>
+
+    <div class="form-container">
+      <label for="produit">Choisir un produit :</label>
+      <select id="produit" onchange="updateProduit()">
+        <option value="">-- Sélectionnez --</option>
+        <option value="KETRIKA">KETRIKA</option>
+        <option value="HERIJIKA">HERIJIKA</option>
+        <option value="HERIJIKA_PLUS">HERIJIKA PLUS</option>
+        <option value="HERIJIKA_PME">HERIJIKA PME</option>
+        <option value="AUTRES_PRODUITS">AUTRES PRODUITS</option>
+      </select>
+
+      <label for="montant">Montant du prêt (Ariary):</label>
+      <input type="text" id="montant" inputmode="numeric" />
+
+      <label for="taux">Taux d'intérêt annuel (%):</label>
+      <input type="text" id="taux" inputmode="decimal" />
+
+      <label for="duree">Durée (mois):</label>
+      <input type="text" id="duree" inputmode="numeric" />
+
+      <label for="periodeGrace">Période de grâce (mois):</label>
+      <input type="text" id="periodeGrace" value="0" inputmode="numeric" />
+
+      <div class="mode-toggle">
+        <label style="margin-bottom: 10px;">Mode de remboursement :</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="mode" value="standard" checked onchange="toggleCustomPayments()">
+            Mensualités fixes
+          </label>
+          <label>
+            <input type="radio" name="mode" value="custom" onchange="toggleCustomPayments()">
+            Mensualités personnalisées
+          </label>
+        </div>
+      </div>
+
+      <div id="customPaymentsSection" class="custom-payments-section">
+        <h3 style="margin-top: 0;">Configuration des mensualités personnalisées</h3>
+        <p style="font-size: 12px; color: #666;">Définissez différents montants de mensualités pour différentes périodes
+          de remboursement.</p>
+
+        <div id="paymentPeriods"></div>
+
+        <button type="button" class="btn-success" onclick="addPaymentPeriod()">+ Ajouter une période</button>
+      </div>
+
+      <button onclick="calculer()">Calculer</button>
+    </div>
+
+    <div id="result" class="result-box"></div>
+    <div id="resultMensualite" class="result-box"></div>
+    <div id="tableauAmortissement"></div>
+
+    <div id="actionsContainer" class="actions-bar"></div>
+  </div>
+
+  <script>
+    /* ---------- Données produits ---------- */
+    const produits = {
+      KETRIKA: { taux: 39, min: 515000, max: 10300000, minDuree: 6, maxDuree: 30 },
+      HERIJIKA: { taux: 39, min: 1030000, max: 10300000, minDuree: 6, maxDuree: 24 },
+      HERIJIKA_PLUS: { taux: 39, min: 10300001, max: 51500000, minDuree: 6, maxDuree: 24 },
+      HERIJIKA_PME: { taux: null, min: 51500001, max: 154500000, minDuree: 6, maxDuree: 24 },
+      AUTRES_PRODUITS: { taux: null, min: 0, max: Infinity, minDuree: 1, maxDuree: Infinity }
+    };
+
+    let paymentPeriods = [];
+
+    /* ---------- UTILITAIRES de formatage / parsing ---------- */
+
+    function formatInputInteger(value) {
+      if (value === "" || value === null || isNaN(value)) return "";
+      const n = Math.round(Number(value));
+      return n.toLocaleString('fr-FR').replace(/\u202F/g, ' ');
+    }
+    
+    function formatInputTaux(value) {
+      if (value === "" || value === null || isNaN(value)) return "";
+      return Number(value).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function formatAriary(val) {
+      if (val === null || val === undefined || isNaN(val)) return "0 Ar";
+      const n = Number(val);
+      return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u202F/g, ' ') + " Ar";
+    }
+
+    function parseNumberFromString(str) {
+      if (str === null || str === undefined) return NaN;
+      const cleaned = String(str).replace(/\s/g, '').replace(/\u00A0/g, '').replace(/,/g, '.').replace(/[^\d.\-]/g, '');
+      if (cleaned === "" || cleaned === "-" || cleaned === ".") return NaN;
+      return Number(cleaned);
+    }
+
+    /* ---------- Mise à jour produit ---------- */
+    function updateProduit() {
+      const produit = document.getElementById('produit').value;
+      const tauxInput = document.getElementById('taux');
+      if (produit && produits[produit].taux !== null) {
+        tauxInput.dataset.raw = produits[produit].taux;
+        tauxInput.value = formatInputTaux(produits[produit].taux);
+        tauxInput.disabled = true;
+      } else {
+        tauxInput.dataset.raw = "";
+        tauxInput.value = "";
+        tauxInput.disabled = false;
+      }
+    }
+
+    /* ---------- Gestion du mode et périodes personnalisées ---------- */
+    function toggleCustomPayments() {
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      const section = document.getElementById('customPaymentsSection');
+
+      if (mode === 'custom') {
+        section.style.display = 'block';
+        if (paymentPeriods.length === 0) {
+          addPaymentPeriod();
+        }
+      } else {
+        section.style.display = 'none';
+      }
+    }
+
+    function addPaymentPeriod() {
+      const id = Date.now() + Math.floor(Math.random() * 1000);
+      paymentPeriods.push({ id, startMonth: 1, endMonth: 1, amount: 0 });
+      renderPaymentPeriods();
+    }
+
+    function removePaymentPeriod(id) {
+      paymentPeriods = paymentPeriods.filter(p => p.id !== id);
+      renderPaymentPeriods();
+    }
+
+    function renderPaymentPeriods() {
+      const container = document.getElementById('paymentPeriods');
+      container.innerHTML = paymentPeriods.map((period, index) => `
+        <div class="payment-period" data-id="${period.id}">
+          <div class="payment-period-header">
+            <strong>Période ${index + 1}</strong>
+            ${paymentPeriods.length > 1 ? `<button type="button" class="btn-small btn-danger" data-remove="${period.id}">Supprimer</button>` : ''}
+          </div>
+          <label style="font-weight: normal; font-size: 12px;">Du mois</label>
+          <input type="text" class="custom-month" data-field="startMonth" value="${formatInputInteger(period.startMonth)}">
+          <label style="font-weight: normal; font-size: 12px; margin-top: 5px;">Au mois</label>
+          <input type="text" class="custom-month" data-field="endMonth" value="${formatInputInteger(period.endMonth)}">
+          <label style="font-weight: normal; font-size: 12px; margin-top: 5px;">Mensualité (Ariary)</label>
+          <input type="text" class="custom-amount" data-field="amount" value="${formatInputInteger(period.amount)}">
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(btn.getAttribute('data-remove'));
+          removePaymentPeriod(id);
+        });
+      });
+
+      container.querySelectorAll('.custom-month').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          let raw = e.target.value;
+          let parsed = parseNumberFromString(raw);
+          if (isNaN(parsed)) parsed = "";
+          e.target.value = parsed === "" ? "" : formatInputInteger(parsed);
+          const parent = e.target.closest('.payment-period');
+          const id = Number(parent.getAttribute('data-id'));
+          const field = e.target.dataset.field;
+          updatePeriod(id, field, parsed);
+        });
+        inp.addEventListener('blur', (e) => {
+          if (e.target.value.trim() === "") {
+            e.target.value = formatInputInteger(1);
+            const parent = e.target.closest('.payment-period');
+            const id = Number(parent.getAttribute('data-id'));
+            updatePeriod(id, e.target.dataset.field, 1);
+          }
+        });
+      });
+
+      container.querySelectorAll('.custom-amount').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          let raw = e.target.value;
+          let parsed = parseNumberFromString(raw);
+          if (isNaN(parsed)) parsed = "";
+          e.target.value = parsed === "" ? "" : formatInputInteger(parsed);
+          const parent = e.target.closest('.payment-period');
+          const id = Number(parent.getAttribute('data-id'));
+          updatePeriod(id, e.target.dataset.field, parsed);
+        });
+        inp.addEventListener('blur', (e) => {
+          if (e.target.value.trim() === "") {
+            e.target.value = formatInputInteger(0);
+            const parent = e.target.closest('.payment-period');
+            const id = Number(parent.getAttribute('data-id'));
+            updatePeriod(id, e.target.dataset.field, 0);
+          }
+        });
+      });
+    }
+
+    function updatePeriod(id, field, value) {
+      const period = paymentPeriods.find(p => p.id === id);
+      if (period) {
+        if (field === 'amount') {
+          period[field] = isNaN(Number(value)) ? 0 : Number(value);
+        } else {
+          period[field] = isNaN(Number(value)) ? 1 : Math.max(1, Math.floor(Number(value)));
+        }
+      }
+    }
+
+    /* ---------- Formatage et nettoyage des inputs principaux ---------- */
+    const mainNumericIdsInteger = ["montant", "duree", "periodeGrace"];
+    const mainNumericIdsTaux = ["taux"];
+
+    mainNumericIdsInteger.forEach(id => {
+      const input = document.getElementById(id);
+      input.addEventListener('input', (e) => {
+        let raw = e.target.value;
+        let parsed = parseNumberFromString(raw);
+        if (isNaN(parsed)) {
+          e.target.value = raw.replace(/[^\d\s]/g, '');
+          return;
+        }
+        e.target.value = formatInputInteger(parsed);
+      });
+      input.addEventListener('blur', (e) => {
+        let parsed = parseNumberFromString(e.target.value);
+        if (isNaN(parsed)) parsed = 0;
+        e.target.value = formatInputInteger(parsed);
+      });
+    });
+
+    mainNumericIdsTaux.forEach(id => {
+      const input = document.getElementById(id);
+      input.addEventListener('input', (e) => {
+        let raw = e.target.value;
+        let parsed = parseNumberFromString(raw);
+        if (isNaN(parsed)) {
+          e.target.value = raw.replace(/[^\d,.\s]/g, '');
+          return;
+        }
+      });
+      input.addEventListener('blur', (e) => {
+        let parsed = parseNumberFromString(e.target.value);
+        if (isNaN(parsed)) parsed = 0;
+        e.target.value = formatInputTaux(parsed);
+      });
+    });
+
+    /* ---------- Récupération des valeurs pour calculs ---------- */
+    function getInputNumberInteger(id) {
+      const el = document.getElementById(id);
+      return parseNumberFromString(el.value);
+    }
+    
+    function getTauxNumber(id) {
+      const el = document.getElementById(id);
+      if (el.disabled && el.dataset.raw) {
+        return Number(el.dataset.raw);
+      }
+      return parseNumberFromString(el.value);
+    }
+
+    /* ---------- Export PDF en paysage optimisé ---------- */
+    function exportPDF() {
+      const element = document.querySelector('.container');
+      
+      const originalStyles = {
+        container: element.style.cssText,
+        body: document.body.style.cssText
+      };
+      
+      element.classList.add('pdf-export');
+      
+      document.body.style.background = 'white';
+      document.body.style.padding = '0';
+      document.body.style.margin = '0';
+      
+      // Réduire encore la taille des polices pour l'export
+      const style = document.createElement('style');
+      style.innerHTML = `
+        .pdf-export table { font-size: 6.5px !important; }
+        .pdf-export th, .pdf-export td { font-size: 6.5px !important; padding: 2px 1px !important; }
+        .pdf-export th { font-size: 7px !important; }
+        .pdf-export .summary { font-size: 8px !important; }
+      `;
+      document.head.appendChild(style);
+      
+      // Configuration optimisée pour le format paysage
+      const opt = {
+        margin: [3, 3, 3, 3],
+        filename: 'simulation-credit-paositra-paysage.pdf',
+        image: { type: 'jpeg', quality: 1 },
+        enableLinks: true,
+        html2canvas: { 
+          scale: 1.5,
+          letterRendering: true,
+          useCORS: true,
+          logging: false,
+          allowTaint: false,
+          foreignObjectRendering: false,
+          windowWidth: 1200,
+          scrollY: 0
+        },
+        jsPDF: { 
+          orientation: 'landscape',
+          unit: 'mm', 
+          format: 'a4',
+          compress: true
+        },
+        pagebreak: { 
+          mode: ['css', 'legacy'],
+          before: '.page-break-before',
+          after: '.page-break-after',
+          avoid: ['tr']
+        }
+      };
+
+      const loadingDiv = document.createElement('div');
+      loadingDiv.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        z-index: 9999;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      `;
+      loadingDiv.textContent = 'Génération du PDF en cours...';
+      document.body.appendChild(loadingDiv);
+
+      html2pdf().from(element).set(opt).toPdf().get('pdf').then(function(pdf) {
+        const totalPages = pdf.internal.getNumberOfPages();
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        
+        for (let i = 1; i <= totalPages; i++) {
+          pdf.setPage(i);
+          
+          // En-tête réduit
+          pdf.setFontSize(6);
+          pdf.setTextColor(100, 100, 100);
+          pdf.text('Simulation de crédit Paositra Finances', 
+                   pageWidth - 60, 
+                   4);
+          
+          // Pied de page réduit
+          pdf.setFontSize(6);
+          pdf.setTextColor(150, 150, 150);
+          
+          pdf.text('Page ' + i + ' sur ' + totalPages, 
+                   pageWidth - 20, 
+                   pageHeight - 4);
+          
+          const date = new Date().toLocaleDateString('fr-FR');
+          pdf.text('Généré le ' + date, 
+                   4,
+                   pageHeight - 4);
+        }
+      }).save().then(() => {
+        element.classList.remove('pdf-export');
+        document.body.style.cssText = originalStyles.body;
+        element.style.cssText = originalStyles.container;
+        document.head.removeChild(style);
+        
+        if (loadingDiv && loadingDiv.parentNode) {
+          document.body.removeChild(loadingDiv);
+        }
+      }).catch(error => {
+        console.error('Erreur lors de la génération du PDF:', error);
+        alert('Une erreur est survenue lors de la génération du PDF. Veuillez réessayer.');
+        if (loadingDiv && loadingDiv.parentNode) {
+          document.body.removeChild(loadingDiv);
+        }
+      });
+    }
+
+    function exportPDFSimple() {
+      const element = document.querySelector('.container');
+      
+      element.style.maxWidth = '277mm';
+      element.style.margin = '5mm auto';
+      element.style.padding = '5mm';
+      element.style.backgroundColor = 'white';
+      element.style.boxSizing = 'border-box';
+      
+      // Appliquer des styles réduits temporairement
+      const style = document.createElement('style');
+      style.innerHTML = `
+        table { font-size: 7px !important; }
+        th, td { font-size: 7px !important; padding: 2px !important; }
+        .summary { font-size: 9px !important; }
+      `;
+      document.head.appendChild(style);
+      
+      const opt = {
+        margin: [3, 3, 3, 3],
+        filename: 'simulation-credit-paositra-paysage.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 1.5 },
+        jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        element.style.maxWidth = '';
+        element.style.margin = '';
+        element.style.padding = '';
+        element.style.backgroundColor = '';
+        element.style.boxSizing = '';
+        document.head.removeChild(style);
+      });
+    }
+
+    /* ---------- Fonction pour préparer les tableaux longs ---------- */
+    function prepareTablesForPDF() {
+      const tables = document.querySelectorAll('table');
+      tables.forEach(table => {
+        const thead = table.querySelector('thead');
+        if (thead && !table.hasAttribute('data-pdf-ready')) {
+          thead.style.display = 'table-header-group';
+          table.setAttribute('data-pdf-ready', 'true');
+        }
+        
+        const rows = table.querySelectorAll('tr');
+        rows.forEach(row => {
+          const cells = row.querySelectorAll('td, th');
+          cells.forEach(cell => {
+            if (!cell.textContent.trim()) {
+              cell.textContent = '-';
+            }
+          });
+        });
+      });
+    }
+
+    /* ---------- Mise à jour des boutons d'action ---------- */
+    function updateActionButtons() {
+      const actionsContainer = document.getElementById('actionsContainer');
+      if (actionsContainer) {
+        actionsContainer.innerHTML = '';
+        
+        const printButton = document.createElement('button');
+        printButton.className = 'btn-print';
+        printButton.innerHTML = '🖨️ Imprimer';
+        printButton.onclick = () => window.print();
+        printButton.style.flex = '1';
+        
+        const pdfButton = document.createElement('button');
+        pdfButton.className = 'btn-pdf';
+        pdfButton.innerHTML = '📄 Exporter en PDF (Paysage)';
+        pdfButton.onclick = exportPDF;
+        pdfButton.style.background = '#27ae60';
+        pdfButton.style.flex = '1';
+        
+        const pdfSimpleButton = document.createElement('button');
+        pdfSimpleButton.className = 'btn-pdf-simple';
+        pdfSimpleButton.innerHTML = '📄 PDF simple';
+        pdfSimpleButton.onclick = exportPDFSimple;
+        pdfSimpleButton.style.background = '#2980b9';
+        pdfSimpleButton.style.flex = '1';
+        
+        actionsContainer.appendChild(printButton);
+        actionsContainer.appendChild(pdfButton);
+        actionsContainer.appendChild(pdfSimpleButton);
+      }
+    }
+
+    /* ---------- Calculs ---------- */
+    function calculer() {
+      const produit = document.getElementById('produit').value;
+      const montant = getInputNumberInteger('montant');
+      const tauxAnnuelPourcent = getTauxNumber('taux');
+      const taux = tauxAnnuelPourcent / 100;
+      const duree = Math.floor(getInputNumberInteger('duree'));
+      const periodeGrace = Math.floor(getInputNumberInteger('periodeGrace'));
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+
+      if (!produit || isNaN(montant) || isNaN(taux) || isNaN(duree)) {
+        alert("Veuillez remplir tous les champs correctement.");
+        return;
+      }
+      if (periodeGrace >= duree) {
+        alert("La période de grâce doit être inférieure à la durée.");
+        return;
+      }
+
+      const conditions = produits[produit];
+
+      if (produit === 'AUTRES_PRODUITS') {
+        if (montant <= 0) {
+          alert("Le montant du prêt doit être positif.");
+          return;
+        }
+        if (duree < 1) {
+          alert("La durée doit être au minimum 1 mois.");
+          return;
+        }
+      } else {
+        if (montant < conditions.min || montant > conditions.max || duree < conditions.minDuree || duree > conditions.maxDuree) {
+          alert(`Conditions non respectées pour ${produit}. Montant: ${formatAriary(conditions.min)} à ${formatAriary(conditions.max)}, Durée: ${conditions.minDuree} à ${conditions.maxDuree} mois.`);
+          return;
+        }
+      }
+
+      const tauxMensuel = taux / 12;
+      const dureeRestante = duree - periodeGrace;
+
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('resultMensualite').style.display = 'block';
+      document.getElementById('tableauAmortissement').style.display = 'block';
+      document.getElementById('actionsContainer').classList.add('show');
+
+      if (mode === 'standard') {
+        calculerModeStandard(montant, tauxMensuel, duree, periodeGrace, dureeRestante, produit, taux);
+      } else {
+        calculerModePersonnalise(montant, tauxMensuel, duree, periodeGrace, produit, taux);
+      }
+      
+      prepareTablesForPDF();
+      updateActionButtons();
+    }
+
+    function calculerModeStandard(montant, tauxMensuel, duree, periodeGrace, dureeRestante, produit, taux) {
+      const mensualite = montant * tauxMensuel / (1 - Math.pow(1 + tauxMensuel, -dureeRestante));
+
+      let capitalRestant = montant;
+      let totalPrincipal = 0, totalInterets = 0, totalMensualites = 0;
+      let tableau = `<table>
+        <thead><tr>
+          <th>Mois</th>
+          <th>Capital restant</th>
+          <th>Principal</th>
+          <th>Intérêt</th>
+          <th>Mensualité</th>
+        </tr></thead><tbody>`;
+
+      for (let mois = 1; mois <= duree; mois++) {
+        let interets = 0, principal = 0, paiement = 0;
+        if (mois <= periodeGrace) {
+          interets = capitalRestant * tauxMensuel;
+          principal = 0;
+          paiement = interets;
+          tableau += `<tr class="grace"><td>${mois}</td><td>${formatAriary(capitalRestant)}</td><td>${formatAriary(principal)}</td><td>${formatAriary(interets)}</td><td>${formatAriary(paiement)}</td></tr>`;
+        } else {
+          interets = capitalRestant * tauxMensuel;
+          principal = mensualite - interets;
+          if (principal > capitalRestant) principal = capitalRestant;
+          capitalRestant -= principal;
+          paiement = principal + interets;
+          tableau += `<tr><td>${mois}</td><td>${formatAriary(Math.max(capitalRestant, 0))}</td><td>${formatAriary(principal)}</td><td>${formatAriary(interets)}</td><td>${formatAriary(paiement)}</td></tr>`;
+        }
+        totalPrincipal += principal;
+        totalInterets += interets;
+        totalMensualites += paiement;
+      }
+
+      tableau += `<tr class="total-row"><td>Total</td><td>-</td><td>${formatAriary(totalPrincipal)}</td><td>${formatAriary(totalInterets)}</td><td>${formatAriary(totalMensualites)}</td></tr>`;
+      tableau += "</tbody></table>";
+
+      document.getElementById('result').innerHTML =
+        `<div class="summary">
+          <b>Produit :</b> ${produit}<br>
+          <b>Montant emprunté :</b> ${formatAriary(montant)}<br>
+          <b>Durée :</b> ${duree} mois (${periodeGrace} mois de grâce)<br>
+          <b>Taux annuel :</b> ${(taux * 100).toFixed(2)}%<br>
+          <b>Total intérêts :</b> ${formatAriary(totalInterets)}<br>
+          <b>Coût total du crédit :</b> ${formatAriary(totalMensualites)}
+        </div>`;
+
+      document.getElementById('resultMensualite').innerHTML =
+        `<b>Mensualité après période de grâce :</b> ${formatAriary(mensualite)}`;
+
+      document.getElementById('tableauAmortissement').innerHTML = tableau;
+    }
+
+    function calculerModePersonnalise(montant, tauxMensuel, duree, periodeGrace, produit, taux) {
+      const sortedPeriods = [...paymentPeriods].sort((a, b) => a.startMonth - b.startMonth);
+
+      for (let period of sortedPeriods) {
+        if (period.startMonth < 1 || period.endMonth > duree || period.startMonth > period.endMonth) {
+          alert("Les périodes de paiement doivent être valides et dans la durée du prêt.");
+          return;
+        }
+        if (period.startMonth <= periodeGrace) {
+          alert("Les périodes de paiement personnalisées ne peuvent pas commencer pendant la période de grâce.");
+          return;
+        }
+      }
+
+      let capitalRestant = montant;
+      let totalPrincipal = 0, totalInterets = 0, totalMensualites = 0;
+      let adjustments = [];
+      let tableau = `<table>
+        <thead><tr>
+          <th>Mois</th>
+          <th>Capital restant</th>
+          <th>Principal</th>
+          <th>Intérêt</th>
+          <th>Mensualité</th>
+        </tr></thead><tbody>`;
+
+      for (let mois = 1; mois <= duree; mois++) {
+        let interets = 0, principal = 0, paiement = 0;
+        let rowClass = '';
+        let adjusted = false;
+
+        if (mois <= periodeGrace) {
+          interets = capitalRestant * tauxMensuel;
+          principal = 0;
+          paiement = interets;
+          rowClass = 'grace';
+        } else {
+          const period = sortedPeriods.find(p => mois >= p.startMonth && mois <= p.endMonth);
+
+          interets = capitalRestant * tauxMensuel;
+
+          if (period && period.amount > 0) {
+            let mensualiteDemandee = Number(period.amount);
+            let principalCalcule = mensualiteDemandee - interets;
+
+            if (principalCalcule < 0) {
+              paiement = interets + 1;
+              principal = 1;
+              adjusted = true;
+              adjustments.push({
+                mois: mois,
+                demande: mensualiteDemandee,
+                ajustee: paiement,
+                raison: 'insuffisante pour couvrir les intérêts'
+              });
+            }
+            else if (principalCalcule > capitalRestant) {
+              principal = capitalRestant;
+              paiement = principal + interets;
+              adjusted = true;
+              adjustments.push({
+                mois: mois,
+                demande: mensualiteDemandee,
+                ajustee: paiement,
+                raison: 'dépasse le capital restant'
+              });
+            }
+            else {
+              paiement = mensualiteDemandee;
+              principal = principalCalcule;
+            }
+
+            rowClass = adjusted ? 'custom-period grace' : 'custom-period';
+          } else {
+            paiement = interets;
+            principal = 0;
+          }
+
+          capitalRestant -= principal;
+          if (capitalRestant < 0.01 && mois < duree) {
+            capitalRestant = 0;
+          }
+        }
+
+        tableau += `<tr class="${rowClass}"><td>${mois}</td><td>${formatAriary(Math.max(capitalRestant, 0))}</td><td>${formatAriary(principal)}</td><td>${formatAriary(interets)}</td><td>${formatAriary(paiement)}</td></tr>`;
+
+        totalPrincipal += principal;
+        totalInterets += interets;
+        totalMensualites += paiement;
+      }
+
+      tableau += `<tr class="total-row"><td>Total</td><td>-</td><td>${formatAriary(totalPrincipal)}</td><td>${formatAriary(totalInterets)}</td><td>${formatAriary(totalMensualites)}</td></tr>`;
+      tableau += "</tbody></table>";
+
+      let warningHtml = '';
+      let adjustmentHtml = '';
+
+      if (adjustments.length > 0) {
+        adjustmentHtml = `<div class="warning-box" style="background: #d1ecf1; border-color: #bee5eb; color: #0c5460;">
+          <strong>ℹ️ Ajustements automatiques appliqués :</strong><br>`;
+        adjustments.forEach(adj => {
+          adjustmentHtml += `• Mois ${adj.mois}: ${formatAriary(adj.demande)} → ${formatAriary(adj.ajustee)} (${adj.raison})<br>`;
+        });
+        adjustmentHtml += `</div>`;
+      }
+
+      if (capitalRestant > 1) {
+        warningHtml = `<div class="warning-box">
+          <strong>⚠️ Attention :</strong> Capital restant dû: ${formatAriary(capitalRestant)}<br>
+          Les mensualités personnalisées ne couvrent pas le remboursement total du prêt.
+        </div>`;
+      } else if (capitalRestant < 0.01) {
+        warningHtml = `<div class="warning-box" style="background: #d4edda; border-color: #c3e6cb; color: #155724;">
+          <strong>✓ Prêt remboursé intégralement</strong>
+        </div>`;
+      }
+
+      document.getElementById('result').innerHTML =
+        `<div class="summary">
+          <b>Produit :</b> ${produit}<br>
+          <b>Mode :</b> Mensualités personnalisées<br>
+          <b>Montant emprunté :</b> ${formatAriary(montant)}<br>
+          <b>Durée :</b> ${duree} mois (${periodeGrace} mois de grâce)<br>
+          <b>Taux annuel :</b> ${(taux * 100).toFixed(2)}%<br>
+          <b>Total intérêts :</b> ${formatAriary(totalInterets)}<br>
+          <b>Coût total du crédit :</b> ${formatAriary(totalMensualites)}<br>
+          <b>Capital remboursé :</b> ${formatAriary(totalPrincipal)}
+        </div>${adjustmentHtml}${warningHtml}`;
+
+      document.getElementById('resultMensualite').innerHTML =
+        `<b>Mode de remboursement :</b> Mensualités personnalisées (voir tableau d'amortissement)`;
+
+      document.getElementById('tableauAmortissement').innerHTML = tableau;
+    }
+
+    /* ---------- Initialisation ---------- */
+    updateProduit();
+    document.addEventListener('DOMContentLoaded', () => {
+      mainNumericIdsInteger.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value.trim() !== "") {
+          const parsed = parseNumberFromString(el.value);
+          if (!isNaN(parsed)) el.value = formatInputInteger(parsed);
+        }
+      });
+      const tauxEl = document.getElementById('taux');
+      if (tauxEl && tauxEl.value.trim() !== "") {
+        const parsed = parseNumberFromString(tauxEl.value);
+        if (!isNaN(parsed)) tauxEl.value = formatInputTaux(parsed);
+      }
+    });
+  </script>
+  <script>
+    // Enregistrement du Service Worker pour la PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
+          console.log('Service Worker enregistré avec succès:', registration.scope);
+        }, function(err) {
+          console.log('Échec de l\'enregistrement du Service Worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</body>
+
+</html>
